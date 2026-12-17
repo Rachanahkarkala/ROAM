@@ -1,5 +1,5 @@
 // Photos are looked up by the visitor's browser: Wikipedia and Wikimedia Commons allow this from any site.
-export type Img = { url: string | null; author?: string | null; license?: string | null; source_page?: string | null };
+export type Img = { url: string | null; author?: string | null; license?: string | null; source_page?: string | null; from?: string | null };
 
 /** A landmark photo for each state. A state's own article usually leads with a flag or a map. */
 export const STATE_PHOTO: Record<string, string> = {
@@ -53,10 +53,10 @@ async function fromSearch(words: string, width: number): Promise<Img | null> {
 }
 
 /** First article that has a photograph, then a Commons search. `width` must be a Wikimedia standard size. */
-export async function findPhoto(titles: string[], width = 1280): Promise<Img> {
+export async function findPhoto(titles: string[], width = 1280, search = true): Promise<Img> {
   for (const t of titles) {
     const hit = await fromArticle(t, width);
-    if (hit) return hit;
+    if (hit) return { ...hit, from: t };
   }
-  return (await fromSearch(titles[0], width)) ?? { url: null };
+  return (search && (await fromSearch(titles[0], width))) || { url: null };
 }

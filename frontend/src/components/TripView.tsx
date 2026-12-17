@@ -2,7 +2,7 @@
 import { ArrowDown, ArrowUp, Plane, Car, Train, Bus, RefreshCw, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import MapView, { DEFAULTS, type Point, type Route } from "./MapView";
-import { Nearby } from "./LivePanels";
+import { VENUES } from "@/lib/venues";
 import Photo from "./Photo";
 import { useApi } from "@/lib/api";
 import { fee, move, titleCase, usd } from "@/lib/format";
@@ -116,7 +116,9 @@ export function DayPlan({ day, edit, busy }: { day: Day; edit?: (op: Record<stri
         <p className="text-sm">{day.hotel.name ?? `Choose a ${day.hotel.category} stay in ${day.base.name}`}</p>
         <p className="text-xs text-muted">≈ {usd(day.hotel.est_price_per_night)} per room or bed per night (estimate, not a live rate; availability not checked){day.hotel.km_to_stops !== null ? ` · about ${day.hotel.km_to_stops} km from today's stops` : ""}</p>
         {day.hotel.website && <a className="text-xs text-sea" href={day.hotel.website} target="_blank" rel="noreferrer">Hotel website ↗</a>}
-        {edit && <div className="no-print mt-3"><Nearby slug={day.base.slug} kind="hotels" label="Change hotel" onPick={(p) => edit({ type: "set_hotel", day: day.number, name: p.name, lat: p.lat, lon: p.lon, website: p.website })} /></div>}
+        {edit && <select aria-label="Change hotel" className="field no-print mt-3 w-auto py-1 text-xs" value="" onChange={(e) => e.target.value && edit({ type: "set_hotel", day: day.number, name: e.target.value })}>
+          <option value="">Change hotel…</option>{(VENUES[day.base.slug]?.stay ?? []).map(([name, area]) => <option key={name} value={name}>{name} ({area})</option>)}
+        </select>}
       </div>}
       {day.warnings.map((w) => <p key={w} className="text-sm text-gold">{w}</p>)}
     </section>

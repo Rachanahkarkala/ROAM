@@ -4,15 +4,16 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import AttractionList from "@/components/AttractionList";
 import { wikiState } from "@/components/Explorer";
-import { Nearby, Weather } from "@/components/LivePanels";
+import { Weather } from "@/components/LivePanels";
 import MapView, { type Point } from "@/components/MapView";
 import Photo from "@/components/Photo";
 import SaveButton from "@/components/SaveButton";
+import Venues from "@/components/Venues";
 import { api, useApi } from "@/lib/api";
 import { BUDGET_DAY, usd } from "@/lib/format";
-import type { Attraction, City, Restaurant, State } from "@/lib/types";
+import type { Attraction, City, State } from "@/lib/types";
 
-type Detail = State & { cities: City[]; attractions: Attraction[]; restaurants: Restaurant[]; related: { abbr: string; name: string; tagline: string }[] };
+type Detail = State & { cities: City[]; attractions: Attraction[]; related: { abbr: string; name: string; tagline: string }[] };
 const SECTIONS = ["Overview", "Places", "Things to do", "Food", "Culture", "Nightlife", "Stay", "Practical"];
 const ACTIVITY: [string, string[]][] = [["Hiking and outdoor adventure", ["Adventure", "Mountains"]], ["Sightseeing", ["Sightseeing", "Architecture", "Photography"]], ["Beaches and water", ["Beaches"]], ["Cultural experiences", ["Cultural experiences", "Museums", "Historical landmarks"]], ["Entertainment", ["Entertainment"]], ["Shopping and food", ["Shopping", "Food"]]];
 
@@ -30,7 +31,6 @@ export default function Page() {
   if (error) return <p className="wrap py-32">{(error as Error).message}</p>;
   if (!s) return <div className="h-[70vh] animate-pulse bg-deep" />;
   const cats = ["All", ...new Set(s.attractions.flatMap((a) => a.categories))];
-  const nightlife = s.cities.filter((c) => c.guide.nightlife);
   const H = ({ id, title }: { id: string; title: string }) => <h2 id={id} className="scroll-mt-32 text-4xl">{title}</h2>;
   return (
     <article>
@@ -67,21 +67,13 @@ export default function Page() {
         </section>
         <section><H id="Food" title="At the table" />
           <p className="mt-5 text-muted">Dishes to look for: <span className="text-ivory">{s.dishes.join(", ")}</span>.</p>
-          {s.restaurants.length > 0 && <ul className="mt-6 grid gap-x-10 md:grid-cols-2">{s.restaurants.map((r) => <li key={r.id} className="border-b border-white/10 py-3"><p className="font-display text-lg">{r.name} <span className="text-xs text-gold">{"$".repeat(r.price_tier)}</span></p><p className="text-sm text-muted">{r.kind} · {r.specialty}</p></li>)}</ul>}
-          <div className="mt-6">{s.cities[0] && <Nearby slug={s.cities[0].slug} kind="restaurants" label={`Find cafés and restaurants in ${s.cities[0].name}`} />}</div>
+          <Venues cities={s.cities} kind="eat" />
         </section>
         <section><H id="Culture" title="Culture and history" />
           <div className="mt-6 grid gap-8 md:grid-cols-2">{[["History", s.history], ["Indigenous peoples", s.indigenous], ["Arts and music", s.arts], ["Festival", s.festival]].map(([k, v]) => <div key={k}><p className="eyebrow">{k}</p><p className="mt-2 font-display text-lg leading-relaxed">{v}.</p></div>)}</div>
         </section>
-        <section><H id="Nightlife" title="After dark" />
-          {nightlife.length ? nightlife.map((c) => <p key={c.slug} className="mt-4 text-muted"><span className="text-ivory">{c.name}:</span> {[...(c.guide.nightlife ?? []), ...(c.guide.rooftops ?? [])].join(" · ")}</p>) : <p className="mt-4 text-muted">No curated nightlife guide yet. Use the live search below.</p>}
-          <p className="mt-3 text-xs text-muted">The U.S. drinking age is 21, and many venues check ID.</p>
-          <div className="mt-5">{s.cities[0] && <Nearby slug={s.cities[0].slug} kind="nightlife" label={`Bars and clubs near ${s.cities[0].name}`} />}</div>
-        </section>
-        <section><H id="Stay" title="Where to stay" />
-          <p className="mt-4 text-muted">Example nightly planning prices (not live rates): hostel bed ≈ $45, budget ≈ $95, mid-range ≈ $170, unique stay ≈ $230, resort ≈ $320, luxury ≈ $430, scaled by city cost.</p>
-          <div className="mt-5 grid gap-6 md:grid-cols-2">{s.cities.slice(0, 2).map((c) => <Nearby key={c.slug} slug={c.slug} kind="hotels" label={`Find real places to stay in ${c.name}`} />)}</div>
-        </section>
+        <section><H id="Nightlife" title="After dark" /><Venues cities={s.cities} kind="night" /></section>
+        <section><H id="Stay" title="Where to stay" /><Venues cities={s.cities} kind="stay" /></section>
         <section><H id="Practical" title="Before you go" />
           <div className="mt-6 grid gap-8 md:grid-cols-2">
             <ul className="space-y-3 text-sm text-muted">

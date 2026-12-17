@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { toPlaces } from "./overpass";
+import { VENUES } from "./venues";
 import { isPhoto, STATE_PHOTO } from "./photos";
 
 describe("live data helpers", () => {
-  it("keeps named places and drops unsafe links", () => {
-    const out = toPlaces([{ type: "way", id: 5, center: { lat: 1, lon: 2 }, tags: { name: "Inn", tourism: "hotel", website: "javascript:alert(1)" } }, { type: "node", id: 6, lat: 1, lon: 2, tags: {} }]);
-    expect(out).toEqual([{ osm_id: "way/5", name: "Inn", kind: "hotel", lat: 1, lon: 2, cuisine: undefined, stars: undefined, website: null }]);
+  it("lists places to eat, go out and stay for every city", () => {
+    expect(Object.keys(VENUES)).toHaveLength(62);
+    for (const city of Object.values(VENUES)) for (const list of [city.eat, city.night, city.stay]) expect(list.length).toBeGreaterThan(0);
   });
   it("rejects flags, seals and maps as photos", () => {
     expect(["Flag_of_X.svg", "Seal of X.png", "X_locator_map.png"].some(isPhoto)).toBe(false);

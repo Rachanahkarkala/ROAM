@@ -72,3 +72,6 @@ The test database is **dropped and rebuilt** by the backend tests. Never point T
 * Split hosting works too (for example Vercel for `frontend/`, a container host for `backend/`, managed Postgres with PostGIS).
 
 See `docs/ARCHITECTURE.md` for design decisions and `docs/STATUS.md` for what is and is not done.
+
+
+
