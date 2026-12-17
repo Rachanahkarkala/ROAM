@@ -29,3 +29,8 @@ def test_failure_states_the_reason(monkeypatch):
         raise AssertionError("expected Unavailable")
     except external.Unavailable as e:
         assert "HTTP 406" in str(e)
+
+def test_hosted_database_links_get_the_driver():
+    from app.config import Settings
+    for url in ("postgres://u:p@h/db?sslmode=require", "postgresql://u:p@h/db?sslmode=require"):
+        assert Settings(database_url=url).database_url == "postgresql+psycopg://u:p@h/db?sslmode=require"
