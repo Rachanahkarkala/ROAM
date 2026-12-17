@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { color-scheme: dark; scroll-behavior: smooth; }
+body { @apply bg-night text-ivory font-sans antialiased; }
+h1, h2, h3 { @apply font-display; letter-spacing: -0.015em; }
+:focus-visible { outline: 2px solid #D6B77A; outline-offset: 2px; }
+
+@layer components {
+  .wrap { @apply mx-auto max-w-7xl px-5 sm:px-8; }
+  .eyebrow { @apply text-[11px] uppercase tracking-[0.28em] text-gold; }
+  .glass { @apply border border-white/10 bg-deep/75 backdrop-blur-xl shadow-2xl shadow-black/40; }
+  .panel { @apply border border-white/10 bg-surface/60; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition disabled:opacity-40; }
+  .btn-gold { @apply btn bg-gold text-night hover:bg-[#e6ca92]; }
+  .btn-line { @apply btn border border-white/20 text-ivory hover:border-gold hover:text-gold; }
+  .field { @apply w-full rounded-sm border border-white/15 bg-night/80 px-3 py-2.5 text-sm text-ivory placeholder:text-muted/60; }
+  .chip { @apply rounded-full border border-white/15 px-3 py-1.5 text-xs text-muted transition hover:text-ivory aria-pressed:border-gold aria-pressed:bg-gold/15 aria-pressed:text-gold; }
+}
+
+.maplibregl-ctrl-attrib { background: rgba(8,13,24,.75) !important; color: #A7B1C2; font-size: 10px; }
+.maplibregl-ctrl-attrib a { color: #A7B1C2 !important; }
+.map-label { pointer-events: none; font-size: 11px; letter-spacing: .14em; color: #F5F2EA; text-shadow: 0 1px 4px #080D18, 0 0 2px #080D18; white-space: nowrap; }
+.map-label-state { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #F5F2EA; font-weight: 600; text-shadow: 0 0 3px #000, 0 1px 6px #000; }
+.map-stop { display:grid; place-items:center; width:28px; height:28px; border-radius:999px; background:#D6B77A; color:#080D18; font-weight:700; font-size:12px; border:2px solid #F5F2EA; cursor:pointer; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print {
+  body { background: white; color: #111; }
+  .no-print, nav, footer { display: none !important; }
+  .panel, .glass { background: white !important; border-color: #ccc !important; }
+  .eyebrow, .text-muted, .text-gold, .text-ivory { color: #333 !important; }
+}

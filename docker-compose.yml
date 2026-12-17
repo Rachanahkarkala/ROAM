@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment: { POSTGRES_USER: roam, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-roam}", POSTGRES_DB: roam }
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U roam -d roam"], interval: 5s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://roam:${POSTGRES_PASSWORD:-roam}@db:5432/roam
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-in-production-please-32b}
+      TRUSTED_PROXY: "true"
+      LLM_PROVIDER: ${LLM_PROVIDER:-rules}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NPS_API_KEY: ${NPS_API_KEY:-}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-admin@example.com}
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes: { dbdata: {} }

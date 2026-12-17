@@ -1,0 +1,16 @@
+fastapi==0.168.1
+uvicorn[standard]==0.54.0
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
+geoalchemy2==0.21.0
+pydantic==2.13.5
+pydantic-settings==2.16.4
+pyjwt==2.15.0
+bcrypt==5.1.0
+httpx==0.29.0
+redis==8.2.1
+email-validator==2.4.0
+reportlab==5.0.1
+python-multipart==0.0.32
+pytest==9.1.1

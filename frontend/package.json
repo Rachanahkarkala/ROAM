@@ -1,0 +1,47 @@
+{
+  "name": "roam-web",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "geo": "node scripts/build-geo.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "python ../e2e/test_e2e.py"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@react-three/fiber": "^9.8.2",
+    "@tanstack/react-query": "^5.108.7",
+    "@turf/turf": "^7.5.1",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.93.0",
+    "maplibre-gl": "^5.24.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "us-atlas": "^3.0.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

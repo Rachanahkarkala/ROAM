@@ -1,0 +1,11 @@
+[
+ {"id": "brief-example", "turns": ["I have 14 days in the USA. I want to explore New York, Washington DC, Boston and Niagara Falls. I love historical places, good food, beautiful architecture and nightlife. My budget is $3,500 excluding international flights."],
+  "expect": {"days": 14, "budget_usd": 3500, "includes": ["new-york", "washington-dc", "boston", "buffalo"]}},
+ {"id": "swap-city", "turns": ["14 days: New York, Washington DC, Boston", "Remove Boston and add Chicago."],
+  "expect": {"includes": ["chicago", "new-york"], "excludes": ["boston"]}},
+ {"id": "replace-with", "turns": ["10 days in Seattle and Portland", "replace Portland with San Francisco"],
+  "expect": {"includes": ["seattle", "san-francisco"], "excludes": ["portland-or"]}},
+ {"id": "rebalance", "turns": ["7 days in Miami and New Orleans", "Can we reduce the hotel expenses and spend more on experiences?"],
+  "expect": {"priority": "experiences", "includes": ["miami", "new-orleans"]}},
+ {"id": "missing-info", "turns": ["I want to see America"], "expect": {"asks": true}}
+]
