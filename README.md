@@ -1,77 +1,64 @@
-# ROAM — Explore Beyond the Map
+# ROAM: Explore Beyond the Map
 
-Explore the United States on an interactive 3D-capable map, read destination guides, and build a route-checked, priced, editable itinerary.
+A full-stack web app for exploring the United States on a satellite map and 3D globe, and planning a trip with a day-by-day itinerary that checks its own routes and budget.
 
-## Quick start with Docker
-    docker compose up --build
-Open http://localhost:3000. The API migrates and seeds the database on first start.
+**Live demo:** https://roam-web-travel.vercel.app/
 
-## Setup on Windows (without Docker)
-1. Install **Python 3.12 or newer**, **Node.js 22 LTS** and **PostgreSQL 16** from the EDB installer. In its Stack Builder, add **PostGIS 3** (Spatial Extensions).
-2. Create the database (PowerShell, adjust the version folder if needed):
+## Features
 
-        $psql = "C:\Program Files\PostgreSQL\16\bin\psql.exe"
-        & $psql -U postgres -c "CREATE USER roam PASSWORD 'roam';"
-        & $psql -U postgres -c "CREATE DATABASE roam OWNER roam;"
-        & $psql -U postgres -d roam -c "CREATE EXTENSION postgis;"
+- Interactive satellite map and 3D globe with state and city labels, covering 50 states (plus DC) and 62 cities
+- Destination guides with photos, attractions, best season, weather, and curated places to eat, go out and stay
+- Itinerary planner: days, budget, interests, pace and transport in; route, daily schedule and cost breakdown out
+- Concierge chat to adjust a plan in plain language ("make it 7 days, drop Boston")
+- Accounts, saved and shareable trips, PDF export, travel journal
 
-3. Backend:
+## Tech stack
 
-        cd backend
-        py -m venv .venv
-        .venv\Scripts\Activate.ps1
-        pip install -r requirements.txt
-        copy ..\.env.example .env      # keep the backend section, set JWT_SECRET
-        alembic upgrade head
-        python -m app.seed
-        uvicorn app.main:app --reload --port 8000
+| Area       | Technology                                                              |
+| ---------- | ----------------------------------------------------------------------- |
+| Frontend   | Next.js 16, React 19, TypeScript, Tailwind CSS, TanStack Query, Zustand |
+| Map and 3D | MapLibre GL, React Three Fiber                                          |
+| Backend    | FastAPI, SQLAlchemy 2, Alembic, Pydantic                                |
+| Data       | PostgreSQL with PostGIS, optional Redis                                 |
+| Auth       | bcrypt, JWT in an httpOnly cookie, CSRF header, rate limiting           |
+| Testing    | pytest, Vitest, Playwright, GitHub Actions                              |
+| Hosting    | Vercel (two projects), Neon                                             |
 
-4. Frontend, in a second terminal:
+## How it works
 
-        cd frontend
-        npm ci
-        npm run dev
+The planner is deterministic Python: it picks base cities, orders the route, schedules each day and prices the trip from fixed rules, so output is repeatable and contains no invented places or prices. The optional LLM concierge only converts a message into a validated command for the planner.
 
-If PowerShell blocks the activate script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-On macOS or Linux the steps are the same with `source .venv/bin/activate`.
+```
+Browser -> Next.js (rewrites /api/*) -> FastAPI -> PostgreSQL + PostGIS
+```
 
-## Keys and external services
-Everything runs with **no API keys**. Optional ones add more:
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 
-| Service | Used for | Key | Notes |
-|---|---|---|---|
-| Wikipedia / Wikimedia Commons | Photography with author and licence | none | Set CONTACT_EMAIL |
-| OpenFreeMap | Streets, water, 3D buildings | none | Use your own or a paid host for production traffic |
-| AWS Terrain Tiles | 3D terrain | none | |
-| USGS The National Map | Satellite imagery (U.S.) | none | |
-| Open-Meteo | 7-day weather | none | Free tier is for non-commercial use |
-| OpenStreetMap Overpass | Hotels, restaurants, bars | none | Public server is rate limited |
-| National Park Service | Park info on state pages | NPS_API_KEY | |
-| Anthropic | Natural-language understanding in the concierge | ANTHROPIC_API_KEY, LLM_PROVIDER=anthropic | Billed per use |
-| OSRM | Real road distances | OSRM_URL | Self-host |
+## Run locally
 
-## Database
-* Schema: `backend/app/models.py`; migration in `backend/alembic/versions`.
-* Apply: `alembic upgrade head`. New migration after a model change: `alembic revision --autogenerate -m "why"` and review it.
-* Seed (idempotent): `python -m app.seed`. To re-seed after editing `app/data`, recreate the database first.
+With Docker:
 
-## API
-Interactive docs at http://localhost:8000/api/v1/docs; a static copy is in `docs/openapi.json`. Non-GET requests need the header `X-Roam-Client: web` (CSRF protection).
+```
+docker compose up --build
+```
+
+Open http://localhost:3000. Copy `.env.example` to `.env` to set optional keys. Hosting steps are in [DEPLOY.md](DEPLOY.md).
 
 ## Tests
-    cd backend  && python -m pytest -q       # needs a PostGIS database named roam_test (TEST_DATABASE_URL to override)
-    cd frontend && npm run typecheck && npm test
-    python e2e/test_e2e.py                   # with both servers running; pip install playwright; playwright install chromium
 
-The test database is **dropped and rebuilt** by the backend tests. Never point TEST_DATABASE_URL at real data.
+```
+cd backend  && python -m pytest -q
+cd frontend && npm run typecheck && npm test
+```
 
-## Deployment
-* Any container host: build the two Dockerfiles; pass `BACKEND_URL` as a **build argument** to the web image.
-* Set `ENVIRONMENT=production`, a random `JWT_SECRET`, `COOKIE_SECURE=true`, a strong database password, `REDIS_URL`, and HTTPS in front.
-* Set `TRUSTED_PROXY=true` only when the API is reachable solely through your proxy.
-* Split hosting works too (for example Vercel for `frontend/`, a container host for `backend/`, managed Postgres with PostGIS).
+## Limits
 
-See `docs/ARCHITECTURE.md` for design decisions and `docs/STATUS.md` for what is and is not done.
+Prices are planning estimates, not live. The curated venue lists were not individually verified. Photos, map tiles and weather come from free public services and can be unavailable.
 
+## Credits
 
+Map data © OpenStreetMap contributors via OpenFreeMap; satellite imagery USGS The National Map; globe texture NASA Blue Marble; photos from Wikipedia and Wikimedia Commons under their own licences; weather by Open-Meteo.
 
+## Licence
+
+MIT. See [LICENSE](LICENSE).
