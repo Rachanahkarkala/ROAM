@@ -11,7 +11,7 @@ import type { City, Itinerary } from "@/lib/types";
 
 export default function Page() {
   const router = useRouter();
-  const { trip, tripId, past, setTrip, undo } = useStore();
+  const { trip, tripId, past, setTrip, undo, resetPlan } = useStore();
   const me = useApi("/auth/me").data;
   const cities = useApi<City[]>("/cities").data ?? [];
   const [day, setDay] = useState<number | null>(null);
@@ -62,6 +62,7 @@ export default function Page() {
           <button className="btn-gold" disabled={busy} onClick={save}>Save</button><button className="btn-line" onClick={share}>Share</button><button className="btn-line" onClick={pdf}>PDF</button>
           <button className="btn-line" onClick={() => window.print()}>Print</button><button className="btn-line" onClick={summaryJson}>Summary</button>
           <button className="btn-line" disabled={!past.length} onClick={undo}>Undo</button>
+          <button className="btn-line" onClick={() => { if (confirm("Clear this plan and start a fresh trip? Anything you haven't saved will be lost.")) { resetPlan(); router.push("/plan"); } }}>Reset plan</button>
         </div>
       </header>
       {msg && <p role="status" className="mb-3 break-all text-sm text-gold">{msg}</p>}

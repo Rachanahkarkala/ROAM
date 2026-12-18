@@ -12,7 +12,7 @@ type Msg = { from: "you" | "roam"; text: string };
 const IDEAS = ["14 days: New York, Washington DC, Boston and Niagara Falls. History, food, architecture and nightlife. $3,500 budget.", "A 7 day road trip from Los Angeles for national parks", "Remove Boston and add Chicago", "Reduce hotel expenses and spend more on experiences"];
 
 export default function Page() {
-  const { trip, setTrip } = useStore();
+  const { trip, setTrip, resetPlan } = useStore();
   const [log, setLog] = useState<Msg[]>([{ from: "roam", text: "I'm the ROAM Concierge. Tell me how long you have, where you're drawn to and what you love. I'll build the route and you can reshape it as we talk." }]);
   const [params, setParams] = useState<Partial<Params> | null>(null);
   const [text, setText] = useState(""), [busy, setBusy] = useState(false);
@@ -20,6 +20,11 @@ export default function Page() {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => setMounted(true), []);
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [log]); // braces matter: newer browsers return a Promise here
+
+  function startOver() {
+    resetPlan(); setParams(null); setText("");
+    setLog([{ from: "roam", text: "Fresh start. Where would you like to go?" }]);
+  }
 
   async function send(message: string) {
     if (!message.trim() || busy) return;
@@ -39,7 +44,7 @@ export default function Page() {
   return (
     <div className="wrap grid gap-6 py-8 lg:grid-cols-2">
       <section className="panel flex h-[75vh] flex-col" aria-label="Conversation">
-        <header className="border-b border-white/10 p-4"><h1 className="text-2xl">ROAM Concierge</h1></header>
+        <header className="flex items-center justify-between border-b border-white/10 p-4"><h1 className="text-2xl">ROAM Concierge</h1><button type="button" className="chip" disabled={busy} onClick={startOver}>Reset plan</button></header>
         <div className="flex-1 space-y-4 overflow-auto p-4" role="log" aria-live="polite">
           {log.map((m, i) => <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={m.from === "you" ? "ml-auto max-w-[85%] bg-gold/15 p-3 text-sm" : "max-w-[90%] border-l-2 border-gold pl-3 font-display leading-relaxed"}>{m.text}</motion.p>)}
           {busy && <p className="text-sm text-muted">Planning…</p>}

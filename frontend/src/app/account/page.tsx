@@ -42,7 +42,7 @@ export default function Page() {
 }
 
 function Dashboard({ user }: { user: User }) {
-  const qc = useQueryClient(), router = useRouter(), setTrip = useStore((s) => s.setTrip);
+  const qc = useQueryClient(), router = useRouter(), setTrip = useStore((s) => s.setTrip), resetPlan = useStore((s) => s.resetPlan);
   const trips = useApi<TripRow[]>("/trips").data ?? [];
   const saved = useApi<SavedItem[]>("/me/saved").data ?? [];
   const prefs = useApi<{ home_city: string; interests: string[]; budget_tier: string; style: string }>("/me/preferences").data;
@@ -76,7 +76,7 @@ function Dashboard({ user }: { user: User }) {
   return (
     <div className="wrap space-y-14 py-12">
       <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">{user.email}</p><h1 className="text-5xl">{user.name}</h1></div>
-        <button className="btn-line" onClick={async () => { await api("/auth/logout", { method: "POST" }); qc.clear(); location.assign("/account"); }}>Log out</button></header>
+        <button className="btn-line" onClick={async () => { await api("/auth/logout", { method: "POST" }); resetPlan(); qc.clear(); location.assign("/account"); }}>Log out</button></header>
       <TripList title="Upcoming and planned trips" rows={trips.filter((t) => !t.start_date || t.start_date >= today)} />
       <TripList title="Travel history" rows={trips.filter((t) => t.start_date && t.start_date < today)} />
       <div className="grid gap-10 md:grid-cols-3">

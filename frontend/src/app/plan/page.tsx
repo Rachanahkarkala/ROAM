@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, useApi } from "@/lib/api";
 import { titleCase, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -74,7 +74,7 @@ export default function Page() {
   const cities = useApi<City[]>("/cities").data ?? [];
   const me = useApi("/auth/me").data;
   const prefs = useApi<{ home_city: string; interests: string[]; budget_tier: string; style: string }>(me ? "/me/preferences" : null).data;
-  const { setTrip, wanted, toggleWanted, draft, setDraft } = useStore();
+  const { setTrip, wanted, toggleWanted, clearWanted, resetPlan, resets, draft, setDraft } = useStore();
   const [p, setP] = useState<Params>(INITIAL);
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const set = <K extends keyof Params>(k: K, v: Params[K]) => { setP((x) => ({ ...x, [k]: v })); setDraft({ [k]: v }); };
@@ -97,12 +97,22 @@ export default function Page() {
     ["Travel by", label(TRANSPORT, p.transport)],
   ];
 
+  // Whenever the plan is reset (the button here, or the automatic guest reset on a fresh visit), put the form back to defaults.
+  const seenResets = useRef(resets);
+  useEffect(() => {
+    if (seenResets.current === resets) return;
+    seenResets.current = resets;
+    setP({ ...INITIAL, ...(prefs ? { start: prefs.home_city || INITIAL.start, interests: prefs.interests, budget_tier: prefs.budget_tier, style: prefs.style } : {}) });
+    setError("");
+  }, [resets]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError("");
     try {
       const body = { ...p, must_include: [...new Set([...p.must_include.filter((x) => wanted.includes(x)), ...wanted])] };
       setTrip(await api<Itinerary>("/itineraries/generate", { method: "POST", body }), null);
+      clearWanted();                                   // these cities now live in the trip; the next plan starts fresh
       router.push("/itinerary");
     } catch (err) { setError((err as Error).message); setBusy(false); }
   }
@@ -149,6 +159,7 @@ export default function Page() {
           </dl>
           {error && <p role="alert" className="mb-3 text-sm text-red-300">{error}</p>}
           <button className="btn-gold w-full py-4" disabled={busy}>{busy ? "Charting your route…" : "Generate itinerary"}</button>
+          <button type="button" className="btn-line mt-3 w-full" disabled={busy} onClick={resetPlan}>Reset plan</button>
         </aside>
       </div>
     </form>
